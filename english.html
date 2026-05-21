@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quality: Cinematic 3D Presentation</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;700&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #01040a;
+            --gold: #ffcc00;
+            --cyan: #00d4ff;
+            --morph-speed: 1.2s;
+            --float-curve: cubic-bezier(0.76, 0, 0.24, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background-color: var(--bg);
+            color: #fff;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            perspective: 2000px;
+        }
+
+        /* --- THE 3D TSUNAMI OVERLAY --- */
+        .water-flush {
+            position: absolute;
+            top: -160%;
+            left: -10%;
+            width: 120%;
+            height: 160vh;
+            background: linear-gradient(180deg, 
+                transparent 0%, 
+                rgba(0, 212, 255, 0.3) 50%, 
+                #fff 70%, 
+                rgba(0, 80, 150, 0.8) 85%, 
+                var(--bg) 100%);
+            z-index: 1000;
+            pointer-events: none;
+            filter: blur(15px);
+            transform: rotateX(15deg) translateZ(400px);
+            transition: top 1.8s cubic-bezier(0.645, 0.045, 0.355, 1);
+        }
+
+        [data-state="5"] .water-flush { top: 150%; }
+
+        /* --- AMBIENT ATMOSPHERE --- */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(120px);
+            opacity: 0.3;
+            transition: all var(--morph-speed) var(--float-curve);
+            z-index: -1;
+        }
+        #orb1 { width: 700px; height: 700px; background: var(--cyan); top: -10%; left: -10%; }
+        #orb2 { width: 600px; height: 600px; background: var(--gold); bottom: -10%; right: -10%; }
+
+        /* --- THE STAGE --- */
+        .stage {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform-style: preserve-3d;
+        }
+
+        .glass-card {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            padding: 60px;
+            transition: all var(--morph-speed) var(--float-curve);
+            opacity: 0;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
+            transform: translateZ(0);
+        }
+
+        #mainTitle {
+            position: absolute;
+            font-family: 'Playfair Display', serif;
+            color: var(--gold);
+            transition: all var(--morph-speed) var(--float-curve);
+            z-index: 100;
+        }
+
+        /* --- DYNAMIC STATES --- */
+        [data-state="1"] #mainTitle { font-size: 9rem; letter-spacing: -5px; transform: translateZ(100px); opacity: 1; }
+
+        [data-state="2"] #mainTitle { font-size: 3rem; transform: translate(-420px, -340px); opacity: 1; }
+        [data-state="2"] #card1 { opacity: 1; transform: translateX(-180px) rotateY(5deg); width: 700px; height: 400px; }
+
+        [data-state="3"] #mainTitle { font-size: 3rem; transform: translate(0, -340px); opacity: 1; }
+        [data-state="3"] #card1 { opacity: 1; transform: translateX(-380px) rotateY(12deg); width: 480px; height: 520px; }
+        [data-state="3"] #card2 { opacity: 1; transform: translateX(180px) rotateY(-12deg); width: 480px; height: 520px; }
+
+        [data-state="4"] #mainTitle { font-size: 3rem; transform: translate(0, -340px); opacity: 0; } /* Fade out before final slide */
+        [data-state="4"] #card1 { opacity: 1; transform: translate(0, 0) rotateY(0); width: 950px; height: 450px; border-color: var(--gold); }
+
+        /* --- THE FLUSH SINK (Slide 5) --- */
+        [data-state="5"] #mainTitle { opacity: 0; transform: translateY(500px); transition: all 0.5s; } /* Ensure "QUALITY" is gone */
+        [data-state="5"] #card1 { 
+            opacity: 0; 
+            transform: translateY(800px) rotateX(-90deg); 
+            transition: all 1s ease-in;
+        }
+        [data-state="5"] #card2 { opacity: 0; transform: translateY(800px); }
+
+        /* --- PERFECTLY CENTERED THANK YOU --- */
+        .thank-you-view {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            text-align: center;
+            opacity: 0;
+            z-index: 1500;
+            pointer-events: none;
+            width: 100%;
+        }
+
+        [data-state="5"] .thank-you-view {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            transition: all 1s cubic-bezier(0.175, 0.885, 0.32, 1.275) 1.4s;
+        }
+
+        .thank-you-view h1 { font-family: 'Playfair Display'; font-size: 8.5rem; color: #fff; text-shadow: 0 0 50px rgba(255,255,255,0.1); }
+        .thank-you-view p { color: var(--gold); letter-spacing: 20px; font-weight: bold; font-size: 1.2rem; margin-top: 10px; }
+
+        /* --- UTILITIES --- */
+        .content { opacity: 0; transition: opacity 0.5s; height: 0; overflow: hidden; }
+        [data-state="2"] .c2, [data-state="3"] .c3, [data-state="4"] .c4 { opacity: 1; height: auto; }
+
+        .nav { position: fixed; bottom: 50px; left: 50%; transform: translateX(-50%); display: flex; gap: 30px; z-index: 2000; }
+        .btn { 
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: #fff; 
+            padding: 16px 45px; border-radius: 100px; cursor: pointer; transition: 0.4s; font-weight: bold;
+            text-transform: uppercase; letter-spacing: 2px; backdrop-filter: blur(10px);
+        }
+        .btn:hover { background: var(--gold); color: #000; box-shadow: 0 0 40px rgba(255, 204, 0, 0.5); }
+        
+        h2 { color: var(--gold); margin-bottom: 25px; font-size: 2.6rem; font-family: 'Playfair Display'; }
+        p { line-height: 1.8; color: #ced4da; font-size: 1.25rem; }
+    </style>
+</head>
+<body data-state="1">
+
+    <div class="water-flush"></div>
+    <div id="orb1" class="orb"></div>
+    <div id="orb2" class="orb"></div>
+
+    <div class="stage">
+        <h1 id="mainTitle">QUALITY</h1>
+
+        <div id="card1" class="glass-card">
+            <div class="content c2">
+                <h2>The Artisan's Pride</h2>
+                <p>In a world of mass-produced failures, the Gessler brothers represent the dying breath of true human <strong>excellence</strong>.</p>
+            </div>
+            <div class="content c3">
+                <h2 style="font-size: 1.8rem;">THE MASTER</h2>
+                <p>✦ Each stitch is a prayer.</p>
+                <p>✦ Leather that breathes.</p>
+                <p>✦ No ads. Only perfection.</p>
+            </div>
+            <div class="content c4">
+                <h2 style="font-style: italic; font-size: 4.5rem; white-space: nowrap;">“Id is an ardt!”</h2>
+                <p style="margin-top: 20px; font-size: 1.5rem;">To Mr. Gessler, quality was not a business. It was his soul.</p>
+            </div>
+        </div>
+
+        <div id="card2" class="glass-card">
+            <div class="content c3">
+                <h2 style="font-size: 1.8rem; color: #555;">THE MACHINE</h2>
+                <p>✦ Speed over substance.</p>
+                <p>✦ Built to be discarded.</p>
+                <p>✦ Loud ads. Empty promises.</p>
+            </div>
+        </div>
+
+        <div class="thank-you-view">
+            <h1>Thank You</h1>
+            <p>ANY QUESTIONS?</p>
+        </div>
+    </div>
+
+    <div class="nav">
+        <button class="btn" onclick="move(-1)">Back</button>
+        <button class="btn" onclick="move(1)">Next</button>
+    </div>
+
+    <script>
+        let state = 1;
+        const total = 5;
+
+        function move(dir) {
+            let next = state + dir;
+            if (next >= 1 && next <= total) {
+                state = next;
+                document.body.setAttribute('data-state', state);
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "ArrowRight" || e.key === " ") move(1);
+            if (e.key === "ArrowLeft") move(-1);
+        });
+    </script>
+</body>
+</html>
